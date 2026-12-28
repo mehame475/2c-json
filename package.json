@@ -1,0 +1,38 @@
+{
+  "name": "2c-json",
+  "version": "1.0.0",
+  "description": "Encryption and Decryption via command to json",
+  "keywords": [
+    "package",
+    "npm",
+    "encryption",
+    "decryption",
+    "command",
+    "json"
+  ],
+  "homepage": "https://github.com/mehame475/2c-json#readme",
+  "bugs": {
+    "url": "https://github.com/mehame475/2c-json/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mehame475/2c-json.git"
+  },
+  "license": "ISC",
+  "author": "mehame475",
+  "type": "commonjs",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "bin": {
+    "2c-json": "./bin/cli.js"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "dotenv": "^18.0.10"
+  }
+}
