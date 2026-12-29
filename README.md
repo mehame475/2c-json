@@ -1,6 +1,6 @@
 # 2c-json
 
-CLI and library for encrypting, decrypting, and rotating encrypted values in plain text and JSON files.
+CLI and Node.js library for encrypting, decrypting, and rotating encrypted values in plain text, JavaScript objects, and JSON files.
 
 ## Installation
 
@@ -10,7 +10,7 @@ Install globally via npm to use the `2c-json` CLI anywhere:
 npm install -g 2c-json
 ```
 
-Or run locally in your project:
+Or install locally in your project to use it as a library:
 
 ```bash
 npm install 2c-json
@@ -18,7 +18,9 @@ npm install 2c-json
 
 ## Configuration (Environment Setup)
 
-Before running the commands, set up your environment variables (e.g., via `.env` or shell export). All cryptographic parameters are optional and will fall back to library defaults if omitted.
+`2c-json` automatically loads environment variables via `dotenv` when imported as a library or run via CLI. Create a `.env` file in your project root or export the variables in your shell.
+
+All cryptographic parameters are optional and will fall back to library defaults if omitted.
 
 ```env
 # Optional: Cryptographic configuration
@@ -28,7 +30,6 @@ TWOC_JSON_KEY_LENGTH=32
 TWOC_JSON_SALT_LENGTH=16
 TWOC_JSON_IV_LENGTH=12
 TWOC_JSON_AUTH_TAG_LENGTH=16
-
 ```
 
 | Variable | Description |
@@ -40,7 +41,85 @@ TWOC_JSON_AUTH_TAG_LENGTH=16
 | `TWOC_JSON_IV_LENGTH` | Initialization vector (IV) length in bytes. |
 | `TWOC_JSON_AUTH_TAG_LENGTH` | Authentication tag length in bytes (for AEAD modes). |
 
-> **Note:** Make sure to pass a password via the `-p, --password` flag or configure your default password environment variable so commands do not throw a `secret key not set` error.
+> **Note for CLI users:** Make sure to pass a password via the `-p, --password` flag or configure your default password environment variable so commands do not throw a `secret key not set` error.
+
+---
+
+## Library Usage
+
+Import `2c-json` into your Node.js application to encrypt/decrypt strings or object properties programmatically.
+
+### Importing the Package
+
+**CommonJS:**
+
+```javascript
+const twocJson = require("2c-json");
+```
+
+**ES Modules:**
+
+```javascript
+import twocJson from "2c-json";
+```
+
+### API Methods
+
+#### 1. `encrypt(text, password)`
+
+Encrypts a plain text string and returns the encrypted cipher text.
+
+```javascript
+async function run() {
+  const cipherText = await twocJson.encrypt("my-secret-value", "your-secret-password");
+  console.log(cipherText);
+}
+```
+
+#### 2. `decrypt(cipherText, password)`
+
+Decrypts an encrypted cipher text back to plain text.
+
+```javascript
+async function run() {
+  const plainText = await twocJson.decrypt(cipherText, "your-secret-password");
+  console.log(plainText); // "my-secret-value"
+}
+```
+
+#### 3. `encryptObj(obj, keys, password, keyTarget)`
+
+Encrypts specific properties inside a JavaScript object.
+
+```javascript
+async function run() {
+  const config = {
+    app: "my-service",
+    database: {
+      host: "localhost",
+      password: "super-secret-db-password"
+    }
+  };
+
+  const encryptedConfig = await twocJson.encryptObj(
+    config,
+    "database.password",
+    "your-secret-password",
+    "password" // keyTarget
+  );
+
+  console.log(encryptedConfig);
+}
+```
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `obj` | `Object` | Target JavaScript object to process. |
+| `keys` | `string | Array` | Path/keys to locate the property inside `obj`. |
+| `password` | `string` | Secret key used for encryption. |
+| `keyTarget` | `string` | Target key identifier to encrypt. |
+
+---
 
 ## CLI Usage
 
@@ -86,7 +165,7 @@ Re-encrypt a specific key in a JSON file using a new password. You will be promp
 # Prompt: Old Password: ********
 ```
 
-## Command Reference
+### CLI Command Reference
 
 | Command | Arguments / Required Options | Optional Flags | Description |
 | --- | --- | --- | --- |
