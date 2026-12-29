@@ -103,8 +103,6 @@ program
         throw new Error("secret key not set");
       }
 
-      console.log(options.filepath);
-
       await encryptJson(
         crypto,
         options.filepath,

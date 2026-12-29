@@ -18,30 +18,55 @@ npm install 2c-json
 
 ## Configuration (Environment Setup)
 
-`2c-json` automatically loads environment variables via `dotenv` when imported as a library or run via CLI. Create a `.env` file in your project root or export the variables in your shell.
-
-All cryptographic parameters are optional and will fall back to library defaults if omitted.
+`2c-json` automatically loads environment variables via `dotenv` when imported as a library or run via CLI. Create a `.env` file in your project root and configure your variables using the template below:
 
 ```env
-# Optional: Cryptographic configuration
-TWOC_JSON_ALGORITHM=aes-256-gcm
-TWOC_JSON_ITERATIONS=100000
-TWOC_JSON_KEY_LENGTH=32
-TWOC_JSON_SALT_LENGTH=16
-TWOC_JSON_IV_LENGTH=12
-TWOC_JSON_AUTH_TAG_LENGTH=16
+# ==========================================
+# 2c-json Environment Configuration
+# ==========================================
+
+# Default secret password for encryption and decryption.
+# Used automatically by the CLI when the -p / --password flag is omitted.
+TWOC_JSON_PASSWORD=your-secret-password
+
+# ------------------------------------------
+# Optional Cryptographic Parameters
+# Leave commented out to use library defaults.
+# ------------------------------------------
+
+# Cipher algorithm (e.g., aes-256-gcm, aes-256-cbc)
+# TWOC_JSON_ALGORITHM=aes-256-gcm
+
+# Number of PBKDF2 key derivation iterations
+# TWOC_JSON_ITERATIONS=100000
+
+# Derived key length in bytes
+# TWOC_JSON_KEY_LENGTH=32
+
+# Random salt length in bytes
+# TWOC_JSON_SALT_LENGTH=16
+
+# Initialization vector (IV) length in bytes
+# TWOC_JSON_IV_LENGTH=12
+
+# Authentication tag length in bytes (for AEAD modes like GCM)
+# TWOC_JSON_AUTH_TAG_LENGTH=16
+
 ```
 
-| Variable | Description |
-| --- | --- |
-| `TWOC_JSON_ALGORITHM` | Cipher algorithm used for encryption (e.g., `aes-256-gcm`). |
-| `TWOC_JSON_ITERATIONS` | Number of PBKDF2 iterations for key derivation. |
-| `TWOC_JSON_KEY_LENGTH` | Derived key length in bytes. |
-| `TWOC_JSON_SALT_LENGTH` | Random salt length in bytes. |
-| `TWOC_JSON_IV_LENGTH` | Initialization vector (IV) length in bytes. |
-| `TWOC_JSON_AUTH_TAG_LENGTH` | Authentication tag length in bytes (for AEAD modes). |
+### Environment Variables Reference
 
-> **Note for CLI users:** Make sure to pass a password via the `-p, --password` flag or configure your default password environment variable so commands do not throw a `secret key not set` error.
+| Variable | Required | Description |
+| --- | --- | --- |
+| `TWOC_JSON_PASSWORD` | Recommended | Default secret password used when the `-p, --password` CLI flag is omitted. |
+| `TWOC_JSON_ALGORITHM` | No | Cipher algorithm used for encryption (e.g., `aes-256-gcm`). |
+| `TWOC_JSON_ITERATIONS` | No | Number of PBKDF2 iterations for key derivation. |
+| `TWOC_JSON_KEY_LENGTH` | No | Derived key length in bytes. |
+| `TWOC_JSON_SALT_LENGTH` | No | Random salt length in bytes. |
+| `TWOC_JSON_IV_LENGTH` | No | Initialization vector (IV) length in bytes. |
+| `TWOC_JSON_AUTH_TAG_LENGTH` | No | Authentication tag length in bytes (for AEAD modes). |
+
+> **Note:** For CLI commands, if `TWOC_JSON_PASSWORD` is not set in your environment and `-p, --password` is not provided, the CLI will exit with an `Error: secret key not set` message. Make sure to add `.env` to your `.gitignore` file so your actual secret key is never committed.
 
 ---
 
@@ -110,6 +135,7 @@ async function run() {
 
   console.log(encryptedConfig);
 }
+
 ```
 
 | Parameter | Type | Description |
@@ -123,11 +149,17 @@ async function run() {
 
 ## CLI Usage
 
+If `TWOC_JSON_PASSWORD` is configured in your `.env` file, you can omit the `-p, --password` flag on all commands below. Passing `-p` will override `TWOC_JSON_PASSWORD`.
+
 ### 1. Encrypt Plain Text
 
 Encrypt a plain text string into a hash.
 
 ```bash
+# Using TWOC_JSON_PASSWORD from .env
+2c-json encrypt "my-secret-value"
+
+# Or override with -p flag
 2c-json encrypt "my-secret-value" -p "your-secret-password"
 ```
 
@@ -136,6 +168,10 @@ Encrypt a plain text string into a hash.
 Decrypt an encrypted hash back into plain text.
 
 ```bash
+# Using TWOC_JSON_PASSWORD from .env
+2c-json decrypt "<encrypted-hash>"
+
+# Or override with -p flag
 2c-json decrypt "<encrypted-hash>" -p "your-secret-password"
 ```
 
@@ -144,12 +180,12 @@ Decrypt an encrypted hash back into plain text.
 Encrypt specific fields inside a JSON file in place. Use dot notation (`.`) for nested keys.
 
 ```bash
-2c-json encrypt-json -f ./config.json -k "database.password" -p "your-secret-password"
+2c-json encrypt-json -f ./config.json -k "database.password"
 ```
 
 ### 4. Rotate / Update Encrypted Text
 
-Re-encrypt an existing hash with a new password. You will be prompted interactively to enter the old password.
+Re-encrypt an existing hash with a new password (uses `TWOC_JSON_PASSWORD` or `-p` as the new password). You will be prompted interactively to enter the old password.
 
 ```bash
 2c-json update-encrypt "<encrypted-hash>" -p "new-secret-password"
