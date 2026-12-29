@@ -43,8 +43,6 @@ async function updateEncJson(
         await updateEnc(crypto, value, oldPassword, newPassword, configuration),
     );
 
-    console.log(newJsonData)
-
     writeJSONFileSync(path, newJsonData);
   } catch (error) {
     throw error;
