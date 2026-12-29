@@ -98,9 +98,56 @@ function updateOrAddValueByKeys(obj = {}, keys = [], value = undefined, defaultK
   return output;
 }
 
+function deepUpdateByKey(obj, targetKey, updater) {
+  if (Array.isArray(obj)) {
+    return obj.map((item) => deepUpdateByKey(item, targetKey, updater));
+  }
+
+  if (obj !== null && typeof obj === "object") {
+    return Object.fromEntries(
+      Object.entries(obj).map(([key, value]) => [
+        key,
+        key === targetKey
+          ? typeof updater === "function"
+            ? updater(value)
+            : updater
+          : deepUpdateByKey(value, targetKey, updater),
+      ])
+    );
+  }
+
+  return obj;
+}
+
+async function deepUpdateByKeyAsync(obj, targetKey, updater) {
+  if (Array.isArray(obj)) {
+    return Promise.all(
+      obj.map((item) => deepUpdateByKeyAsync(item, targetKey, updater))
+    );
+  }
+
+  if (obj !== null && typeof obj === "object") {
+    const entries = await Promise.all(
+      Object.entries(obj).map(async ([key, value]) => [
+        key,
+        key === targetKey
+          ? typeof updater === "function"
+            ? await updater(value)
+            : updater
+          : await deepUpdateByKeyAsync(value, targetKey, updater),
+      ])
+    );
+
+    return Object.fromEntries(entries);
+  }
+
+  return obj;
+}
 
 module.exports = {
   getValueByKeys,
   updateValueByKeys,
   updateOrAddValueByKeys,
+  deepUpdateByKey,
+  deepUpdateByKeyAsync,
 };

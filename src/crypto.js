@@ -6,13 +6,13 @@ const configuration = {
   key_length: 32,
   salt_length: 16,
   iv_length: 12,
-  auth_tag_length: 16
-}
+  auth_tag_length: 16,
+};
 
-const VERSION = "v1"
+const VERSION = "v1";
 
 function deriveKey(crypto, password, salt, config) {
-  config = Object.assign(configuration, config)
+  config = Object.assign(configuration, config);
 
   return new Promise((resolve, reject) => {
     crypto.pbkdf2(
@@ -36,7 +36,7 @@ function validateString(value, name) {
 }
 
 async function encrypt(crypto, text, password, config) {
-  config = Object.assign(configuration, config)
+  config = Object.assign(configuration, config);
 
   validateString(text, "text");
   validateString(password, "password");
@@ -63,7 +63,7 @@ async function encrypt(crypto, text, password, config) {
 }
 
 async function decrypt(crypto, cipherText, password, config) {
-  config = Object.assign(configuration, config)
+  config = Object.assign(configuration, config);
 
   validateString(cipherText, "cipherText");
   validateString(password, "password");
@@ -116,27 +116,39 @@ async function decrypt(crypto, cipherText, password, config) {
   return decrypted;
 }
 
-async function encObj(crypto, obj, keys = [], password = "", keyTarget = "", config = {}) {
-  config = Object.assign(configuration, config)
+async function updateEnc(crypto, hash, oldPassword, newPassword, config) {
+  config = Object.assign(configuration, config);
 
-  const plainText = getValueByKeys(obj, keys)
-  const cipher = await encrypt(crypto, plainText, password, config)
+  const plainText = await decrypt(crypto, hash, oldPassword, config);
+  const newHash = await encrypt(crypto, plainText, newPassword, config);
+
+  return newHash;
+}
+
+async function encObj(
+  crypto,
+  obj,
+  keys = [],
+  password = "",
+  keyTarget = "",
+  config = {},
+) {
+  config = Object.assign(configuration, config);
+
+  const plainText = getValueByKeys(obj, keys);
+  const cipher = await encrypt(crypto, plainText, password, config);
 
   // last keys for default
   if (keyTarget === "") {
-    keyTarget = keys[keys.length - 1]
+    keyTarget = keys[keys.length - 1];
   }
 
-  return updateOrAddValueByKeys(
-    obj,
-    keys,
-    cipher,
-    keyTarget,
-  )
+  return updateOrAddValueByKeys(obj, keys, cipher, keyTarget);
 }
 
 module.exports = {
   encrypt,
   decrypt,
+  updateEnc,
   encObj,
 };
